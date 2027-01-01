@@ -9,3 +9,4 @@ datasets/url/*.csv
 datasets/audio/*
 /LA-1.zip
 media/
+staticfiles/
