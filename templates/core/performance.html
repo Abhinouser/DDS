@@ -68,7 +68,14 @@
           <p class="mono" style="font-size:11.5px;color:var(--muted);margin-top:10px">Decision threshold: {{ metric.decision_threshold|floatformat:4 }}{% if metric.calibration_method %} · Calibration: {{ metric.calibration_method }}{% endif %}</p>
         {% endif %}
       {% else %}
-        <div class="empty">No trained model or evaluation metrics found. See dataset and training instructions in README.md.</div>
+        <div class="empty">
+          No trained model or evaluation metrics found. See dataset and training instructions in README.md.
+          {% for err_kind, err_msg in errors.items %}
+            {% if err_kind == kind and err_msg %}
+              <div class="mono" style="margin-top:10px;font-size:11.5px;color:var(--red);word-break:break-word">{{ err_msg }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
       {% endif %}
     </div>
   {% endfor %}
