@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}URL detector · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">MODULE 01 / WEB SAFETY</div>
+    <h1>URL risk detector</h1>
+    <p>Inspect URL structure using the trained project model. Links are analyzed locally and never visited or fetched.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>MODE</b> Offline Lexical</span>
+    <span class="spec-chip"><b>SIGNALS</b> 12 Features</span>
+    <span class="spec-chip"><b>SAFE</b> Zero Outbound</span>
+  </div>
+</div>
+
+<div class="pipeline-strip">
+  <div class="pipe-step">
+    <span class="pipe-num">01</span>
+    <div><strong>Paste URL</strong><span>With http / https</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">02</span>
+    <div><strong>Parse structure</strong><span>Host, path &amp; tokens</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">03</span>
+    <div><strong>Score risk</strong><span>Trained ML classifier</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">04</span>
+    <div><strong>Review advice</strong><span>Actionable precautions</span></div>
+  </div>
+</div>
+
+<div class="detector-bento">
+  <div class="card detector-card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">LINK SCANNER</div>
+        <h3 style="margin-top:4px">Analyze a suspicious link</h3>
+      </div>
+      <span class="icon blue" style="margin-bottom:0">⌁</span>
+    </div>
+    <p>Paste the full address, including <code>http://</code> or <code>https://</code>.</p>
+    <form method="post" id="urlForm">
+      {% csrf_token %}
+      <label for="id_url">Website URL</label>
+      {{ form.url }}
+      {% for e in form.url.errors %}
+        <div class="field-error">{{ e }}</div>
+      {% endfor %}
+      <button class="btn-primary" id="analyzeButton" style="margin-top:16px">Analyze URL <span>→</span></button>
+      <div class="loading" id="loading">
+        <span class="spinner"></span> Inspecting URL features…
+      </div>
+    </form>
+    <small>◈ Never enter passwords or sensitive data into a site based on this result alone.</small>
+  </div>
+
+  <div class="card info-card">
+    <div class="eyebrow">WHAT WE REVIEW</div>
+    <h3 style="margin-top:4px">Structural indicators</h3>
+    <ul class="check-list">
+      <li>URL length, domain length, and unusual nesting depth</li>
+      <li>Subdomains, hyphens, digits, and special character density</li>
+      <li>Raw IP address hosts, <code>@</code> symbols, and double-slash paths</li>
+      <li>Presence of high-risk phishing keywords in the URL string</li>
+      <li>HTTPS is recorded as one feature — it does not prove legitimacy</li>
+    </ul>
+  </div>
+
+  <div class="card guide-card">
+    <div class="eyebrow">SAFE HABITS</div>
+    <h3 style="margin-top:4px">Before you click</h3>
+    <div class="signal-list">
+      <div class="signal-item">
+        <div><strong>Check the root domain</strong><span>Ignore deceptive prefixes</span></div>
+        <code>host</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Watch urgency traps</strong><span>"Verify now" / "Locked"</span></div>
+        <code>alert</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Skip shortened links</strong><span>Expand or verify source</span></div>
+        <code>url</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Use official apps</strong><span>Type bank domains directly</span></div>
+        <code>safe</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if result.unavailable %}
+  <div class="notice warning">
+    <b>Model setup required</b>
+    <p>{{ result.unavailable }}</p>
+    <a href="{% url 'dashboard:performance' %}">View model status →</a>
+  </div>
+{% elif result %}
+  <div class="card result-card {{ result.risk_level }}" style="margin-bottom:18px">
+    <div class="eyebrow">ANALYSIS RESULT · {{ result.item.created_at|date:'M j, Y H:i' }}</div>
+    <h2>{{ result.prediction }}</h2>
+    <div class="result-meta">
+      <span class="risk {{ result.risk_level }}">{{ result.risk_level }} risk</span>
+      <span class="type-pill url">URL Scan</span>
+      {% if result.confidence != None %}
+        <span class="spec-chip"><b>CONFIDENCE</b> {{ result.confidence|floatformat:1 }}%</span>
+      {% endif %}
+    </div>
+
+    <h3>Indicators</h3>
+    <div class="indicator-grid">
+      {% for key,value in result.indicators.items %}
+        <div><span>{{ key|cut:'_'|title }}</span><b>{{ value }}</b></div>
+      {% endfor %}
+    </div>
+
+    <h3>Safety recommendations</h3>
+    <ul>
+      {% for line in result.recommendations %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+
+    <div class="action-row">
+      <a class="btn-primary" href="{% url 'dashboard:index' %}">Dashboard</a>
+      <a class="btn-quiet" href="{% url 'history:detail' result.item.pk %}">View record</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="flag-grid">
+  <div class="flag-tile">
+    <strong>Raw IP Address Host</strong>
+    <p>Phishing links often use numeric IP addresses instead of legitimate registered domains.</p>
+  </div>
+  <div class="flag-tile">
+    <strong>@ Symbol Redirection</strong>
+    <p>Everything before <code>@</code> can be ignored by browsers to disguise the true destination host.</p>
+  </div>
+  <div class="flag-tile">
+    <strong>Subdomain Stacking</strong>
+    <p>Multiple subdomains imitate known brand names while pointing to unrelated servers.</p>
+  </div>
+  <div class="flag-tile">
+    <strong>Suspicious Keywords</strong>
+    <p>Terms like login, verify, update, banking, or account frequently appear in credential traps.</p>
+  </div>
+  <div class="flag-tile">
+    <strong>Extra Punctuation &amp; Digits</strong>
+    <p>Heavy hyphens, digits, and encoded symbols indicate obfuscated or throwaway URLs.</p>
+  </div>
+  <div class="flag-tile">
+    <strong>HTTPS ≠ Guaranteed Safe</strong>
+    <p>Encrypted connections protect transit privacy, but phishing sites also use free SSL certs.</p>
+  </div>
+</div>
+{% endblock %}

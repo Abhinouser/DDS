@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Analysis history · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">YOUR RECORDS · PRIVATE LOG</div>
+    <h1>Analysis history</h1>
+    <p>Search, filter, inspect, or remove past URL and audio scans. Only you can access these records.</p>
+  </div>
+  <div class="chip-row">
+    <a class="btn-quiet" href="{% url 'audio_detector:detect' %}">+ New audio scan</a>
+    <a class="btn-quiet" href="{% url 'url_detector:detect' %}">+ New URL scan</a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" class="filter-row">
+    <input name="q" value="{{ query }}" placeholder="Search by filename, URL, or input summary…">
+    <select name="type">
+      <option value="">All types</option>
+      <option value="url" {% if kind == 'url' %}selected{% endif %}>URL</option>
+      <option value="audio" {% if kind == 'audio' %}selected{% endif %}>Audio</option>
+    </select>
+    <button class="btn-primary">Filter</button>
+  </form>
+
+  <form method="post" action="{% url 'history:clear' %}" onsubmit="return confirm('Clear all of your analysis history?')">
+    {% csrf_token %}
+    <button class="danger-button" {% if not page.object_list %}disabled{% endif %}>Clear history</button>
+  </form>
+
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr><th>Type</th><th>Input summary</th><th>Prediction</th><th>Risk</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for row in page %}
+            <tr>
+              <td><span class="type-pill {% if row.analysis_type == 'url' %}url{% endif %}">{{ row.get_analysis_type_display }}</span></td>
+              <td class="mono">{{ row.input_summary|truncatechars:55 }}</td>
+              <td>{{ row.prediction }}</td>
+              <td><span class="risk {{ row.risk_level }}">{{ row.risk_level }}</span></td>
+              <td class="mono" style="color:var(--muted)">{{ row.created_at|date:'M j, Y H:i' }}</td>
+              <td><a href="{% url 'history:detail' row.pk %}">Details →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ query }}&type={{ kind }}">← Previous</a>{% else %}<span></span>{% endif %}
+      <span class="mono">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ query }}&type={{ kind }}">Next →</a>{% else %}<span></span>{% endif %}
+    </div>
+  {% else %}
+    <div class="empty">No matching analyses found. Run a URL or audio analysis to save records here.</div>
+  {% endif %}
+</div>
+{% endblock %}

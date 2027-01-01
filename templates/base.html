@@ -1,0 +1,121 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Digital Deception Shield{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=7">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'core:landing' %}">
+      <span class="brand-mark">◈</span>
+      <span>DECEPTION<span class="cyan">SHIELD</span></span>
+      <span class="brand-tag">SOC v2</span>
+    </a>
+
+    {% if user.is_authenticated %}
+      <div class="topbar-mid">
+        <form method="get" action="{% url 'history:list' %}" class="topbar-search">
+          <span class="search-ico">⌕</span>
+          <input type="text" name="q" placeholder="Search history, filenames, URLs…" aria-label="Search history">
+        </form>
+        <div class="topbar-pills">
+          <a href="{% url 'url_detector:detect' %}" class="tp-pill url">⌁ URL Scan</a>
+          <a href="{% url 'audio_detector:detect' %}" class="tp-pill audio">◉ Voice Scan</a>
+          <a href="{% url 'dashboard:performance' %}" class="tp-pill status"><i class="dot"></i> Models Active</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="topbar-mid public">
+        <a href="{% url 'core:landing' %}" class="tp-pill neutral">Home</a>
+        <a href="{% url 'core:about' %}" class="tp-pill neutral">Features</a>
+        <a href="{% url 'dashboard:performance' %}" class="tp-pill status"><i class="dot"></i> ML Safety Lab</a>
+      </div>
+    {% endif %}
+
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard:index' %}">Dashboard</a>
+        <a href="{% url 'history:list' %}">History</a>
+        <a class="nav-user" href="{% url 'accounts:profile' %}">
+          <span class="avatar-dot">{{ user.username|first }}</span>
+          <span>{{ user.username }}</span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+          {% csrf_token %}
+          <button class="nav-button">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'core:about' %}">About</a>
+        <a href="{% url 'dashboard:performance' %}">Models</a>
+        <a class="nav-cta" href="{% url 'accounts:login' %}">Sign in</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container shell">
+    {% if user.is_authenticated %}
+      <aside class="sidebar">
+        <div class="side-label">WORKSPACE</div>
+        <a href="{% url 'dashboard:index' %}" class="{% if request.resolver_match.app_name == 'dashboard' and request.resolver_match.url_name == 'index' %}active{% endif %}">
+          <span class="nav-ico">◫</span> Overview
+        </a>
+        <a href="{% url 'url_detector:detect' %}" class="{% if request.resolver_match.app_name == 'url_detector' %}active{% endif %}">
+          <span class="nav-ico">⌁</span> URL detector <span class="nav-tag">12F</span>
+        </a>
+        <a href="{% url 'audio_detector:detect' %}" class="{% if request.resolver_match.app_name == 'audio_detector' %}active{% endif %}">
+          <span class="nav-ico">◉</span> Voice detector <span class="nav-tag">19F</span>
+        </a>
+        <a href="{% url 'history:list' %}" class="{% if request.resolver_match.app_name == 'history' %}active{% endif %}">
+          <span class="nav-ico">↺</span> Analysis history <span class="nav-tag">LOG</span>
+        </a>
+
+        <div class="side-label">SYSTEM</div>
+        <a href="{% url 'dashboard:performance' %}" class="{% if request.resolver_match.url_name == 'performance' %}active{% endif %}">
+          <span class="nav-ico">▥</span> Model performance
+        </a>
+        <a href="{% url 'core:about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+          <span class="nav-ico">ⓘ</span> About project
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="{% if request.resolver_match.app_name == 'accounts' %}active{% endif %}">
+          <span class="nav-ico">◎</span> Profile
+        </a>
+        <a href="{% url 'core:settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <span class="nav-ico">⚙</span> Settings
+        </a>
+
+        <div class="sidebar-status">
+          <div class="status-row"><span class="pulse" style="margin-right:2px;background:var(--green)"></span> Workspace Active</div>
+          <p>URL links are never opened. Audio is analyzed temporarily and deleted immediately.</p>
+        </div>
+
+        <div class="sidebar-tips">
+          <strong>Quick Checklist</strong>
+          <ul>
+            <li>Use clear speech clips without background music</li>
+            <li>Verify urgent money or OTP calls separately</li>
+            <li>Never enter passwords from unknown links</li>
+          </ul>
+        </div>
+      </aside>
+    {% endif %}
+
+    <section class="content {% if not user.is_authenticated %}full-content{% endif %}">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+      <footer>
+        DIGITAL DECEPTION SHIELD · EDUCATIONAL SECURITY LAB
+        <span>Risk assessments are probabilistic signals and can be wrong.</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/app.js' %}?v=5"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

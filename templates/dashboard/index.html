@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">SECURITY OVERVIEW · COMMAND CENTER</div>
+    <h1>Good to see you, {{ user.username }}</h1>
+    <p>Monitor your URL and synthetic voice analyses, risk distributions, and recent activity in one place.</p>
+  </div>
+  <div class="chip-row">
+    <a class="btn-primary" href="{% url 'audio_detector:detect' %}">◉ Scan audio</a>
+    <a class="btn-quiet" href="{% url 'url_detector:detect' %}">⌁ Scan URL</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat card card-hover">
+    <div class="stat-top"><span>Total analyses</span><span class="stat-badge">◈</span></div>
+    <strong>{{ total }}</strong>
+    <small>Across both detection modules</small>
+  </div>
+  <div class="stat card card-hover">
+    <div class="stat-top"><span>URLs analyzed</span><span class="stat-badge blue">⌁</span></div>
+    <strong>{{ url_count }}</strong>
+    <small>Potential phishing: {{ phishing_count }}</small>
+  </div>
+  <div class="stat card card-hover">
+    <div class="stat-top"><span>Audio analyzed</span><span class="stat-badge green">◉</span></div>
+    <strong>{{ audio_count }}</strong>
+    <small>High risk voice: {{ high_audio }}</small>
+  </div>
+  <div class="stat card card-hover">
+    <div class="stat-top"><span>Active modules</span><span class="stat-badge red">▥</span></div>
+    <strong>02</strong>
+    <small>URL + Synthetic voice ML</small>
+  </div>
+</div>
+
+<div class="quick-grid">
+  <a class="quick card card-hover" href="{% url 'url_detector:detect' %}">
+    <span class="icon blue">⌁</span>
+    <div class="quick-body">
+      <b>Analyze a URL</b>
+      <span>Inspect 12 structural phishing indicators offline</span>
+    </div>
+    <span class="quick-arrow">→</span>
+  </a>
+  <a class="quick card card-hover" href="{% url 'audio_detector:detect' %}">
+    <span class="icon">◉</span>
+    <div class="quick-body">
+      <b>Analyze audio</b>
+      <span>Detect Human Voice, Song / Music &amp; AI voice % score</span>
+    </div>
+    <span class="quick-arrow">→</span>
+  </a>
+</div>
+
+<div class="chart-grid">
+  <div class="card chart-card">
+    <div class="card-head">
+      <h3>Risk distribution</h3>
+      <span class="spec-chip">LIVE DB</span>
+    </div>
+    {% if total %}
+      <div style="height:220px;position:relative"><canvas id="riskChart"></canvas></div>
+    {% else %}
+      <div class="empty">Your risk chart will appear after your first successful analysis.</div>
+    {% endif %}
+  </div>
+  <div class="card chart-card">
+    <div class="card-head">
+      <h3>Analysis activity</h3>
+      <span class="spec-chip">RECENT 14D</span>
+    </div>
+    {% if total %}
+      <div style="height:220px;position:relative"><canvas id="activityChart"></canvas></div>
+    {% else %}
+      <div class="empty">No activity yet. Start with a URL or audio check above.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="module-strip">
+  <div class="module-tile" style="background:var(--tint-lavender);border-color:var(--tint-lavender-border)">
+    <span>Module 01</span>
+    <strong>URL Lexical Classifier</strong>
+    <small>12 features · Zero link visits</small>
+  </div>
+  <div class="module-tile" style="background:var(--tint-mint);border-color:var(--tint-mint-border)">
+    <span>Module 02</span>
+    <strong>Audio Calibrated RF</strong>
+    <small>19 MFCC &amp; spectral signals</small>
+  </div>
+  <div class="module-tile" style="background:var(--tint-sand);border-color:var(--tint-sand-border)">
+    <span>Screener</span>
+    <strong>Song / Music Detection</strong>
+    <small>Beat periodicity &amp; spectrum</small>
+  </div>
+  <div class="module-tile" style="background:var(--tint-blue);border-color:var(--tint-blue-border)">
+    <span>Storage</span>
+    <strong>Private History Log</strong>
+    <small>Scoped strictly to {{ user.username }}</small>
+  </div>
+</div>
+
+<div class="card recent">
+  <div class="section-title">
+    <h3>Recent analyses</h3>
+    <a href="{% url 'history:list' %}">View full history →</a>
+  </div>
+  {% if recent %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr><th>Type</th><th>Input</th><th>Result</th><th>Risk</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for row in recent %}
+            <tr>
+              <td><span class="type-pill {% if row.analysis_type == 'url' %}url{% endif %}">{{ row.get_analysis_type_display }}</span></td>
+              <td><a href="{% url 'history:detail' row.pk %}">{{ row.input_summary|truncatechars:46 }}</a></td>
+              <td>{{ row.prediction }}</td>
+              <td><span class="risk {{ row.risk_level }}">{{ row.risk_level }}</span></td>
+              <td class="mono" style="color:var(--muted)">{{ row.created_at|date:'M j, H:i' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">No completed analyses yet. Run a URL or audio scan to populate this table.</div>
+  {% endif %}
+</div>
+
+<div class="banner-note">
+  <div>
+    <strong>Need full evaluation numbers?</strong>
+    <p>Inspect accuracy, precision, recall, F1 score, false positive rate, and confusion matrices loaded directly from saved model artifacts.</p>
+  </div>
+  <a class="btn-quiet" href="{% url 'dashboard:performance' %}">Open model performance →</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.riskData={labels:{{ risk_labels|safe }},values:{{ risk_values|safe }}};
+window.activityData={labels:{{ activity_labels|safe }},values:{{ activity_values|safe }}};
+</script>
+{% endblock %}

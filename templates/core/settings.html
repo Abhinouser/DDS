@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Settings · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">PREFERENCES &amp; CONTROLS</div>
+    <h1>Settings</h1>
+    <p>Manage account security, privacy, and stored analysis data.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>USER</b> {{ user.username }}</span>
+  </div>
+</div>
+
+<div class="info-grid">
+  <div class="card card-hover">
+    <span class="icon blue">◎</span>
+    <h3>Account security</h3>
+    <p>Use a strong, unique password and rotate it periodically to keep your private analysis history protected.</p>
+    <div class="action-row" style="margin-bottom:0">
+      <a class="btn-primary" href="{% url 'accounts:password_change' %}">Change password →</a>
+      <a class="btn-quiet" href="{% url 'accounts:profile' %}">Edit profile</a>
+    </div>
+  </div>
+  <div class="card card-hover">
+    <span class="icon green">◈</span>
+    <h3>Privacy &amp; data retention</h3>
+    <p>Uploaded audio recordings are deleted right after processing and are never saved. You can remove individual analysis records or clear your full log anytime from your history page.</p>
+    <div class="action-row" style="margin-bottom:0">
+      <a class="btn-quiet" href="{% url 'history:list' %}">Manage history →</a>
+    </div>
+  </div>
+</div>
+
+<div class="ref-grid">
+  <div class="ref-tile">
+    <span class="ref-ico">⌁</span>
+    <strong>URL Analysis</strong>
+    <p>Offline lexical check — submitted websites are never fetched.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">◉</span>
+    <strong>Audio Cleanup</strong>
+    <p>Temporary audio files are removed immediately after scoring.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">↺</span>
+    <strong>Scoped History</strong>
+    <p>Only your authenticated account can read or delete your logs.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">▥</span>
+    <strong>Transparent Models</strong>
+    <p>Performance metrics come strictly from saved evaluation artifacts.</p>
+  </div>
+</div>
+{% endblock %}

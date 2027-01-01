@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Profile · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">ACCOUNT SETTINGS</div>
+    <h1>Your profile</h1>
+    <p>Manage your account details, contact information, and password security.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>USER</b> {{ user.username }}</span>
+  </div>
+</div>
+
+<div class="detector-layout">
+  <div class="card form-card">
+    <div class="eyebrow">PERSONAL DETAILS</div>
+    <h3 style="margin-top:4px">Update profile</h3>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="action-row" style="margin-bottom:0">
+        <button class="btn-primary">Save profile</button>
+        <a class="btn-quiet" href="{% url 'accounts:password_change' %}">Change password →</a>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <span class="icon green">◈</span>
+    <h3>Workspace privacy</h3>
+    <ul class="check-list">
+      <li>Only your account can view or delete your saved analyses</li>
+      <li>Uploaded audio is discarded immediately after feature scoring</li>
+      <li>Password updates take effect immediately on save</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

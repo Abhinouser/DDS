@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+db.sqlite3
+ml/saved_models/*.joblib
+datasets/url/*.csv
+datasets/audio/*
+/LA-1.zip
+media/

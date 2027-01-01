@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Analysis details · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">SAVED ANALYSIS RECORD</div>
+    <h1>{{ item.get_analysis_type_display }} result</h1>
+    <p>Recorded on {{ item.created_at|date:'M j, Y H:i' }}</p>
+  </div>
+  <div class="chip-row">
+    <span class="type-pill {% if item.analysis_type == 'url' %}url{% endif %}">{{ item.get_analysis_type_display }}</span>
+    <span class="risk {{ item.risk_level }}">{{ item.risk_level }} risk</span>
+  </div>
+</div>
+
+<div class="card result-card {{ item.risk_level }}">
+  <h2>{{ item.prediction }}</h2>
+  <div class="result-meta">
+    <span class="risk {{ item.risk_level }}">{{ item.risk_level }} risk</span>
+    {% if item.confidence != None %}
+      <span class="spec-chip">
+        {% if item.analysis_type == 'audio' %}<b>AI SCORE</b> {{ item.confidence|floatformat:1 }}%{% else %}<b>CONFIDENCE</b> {{ item.confidence|floatformat:1 }}%{% endif %}
+      </span>
+    {% endif %}
+  </div>
+
+  {% if item.analysis_type == 'audio' and item.confidence != None %}
+    <div class="score-panel">
+      <div class="score-ring {{ item.risk_level }}" style="--val:{{ item.confidence|floatformat:1 }}">
+        <span>{{ item.confidence|floatformat:1 }}%</span>
+      </div>
+      <div class="ai-score-box">
+        <div class="ai-score-head">
+          <span>AI voice score</span>
+          <b>{{ item.confidence|floatformat:1 }}%</b>
+        </div>
+        <div class="ai-score-track">
+          <div class="ai-score-fill {{ item.risk_level }}" style="width:{{ item.confidence|floatformat:1 }}%"></div>
+        </div>
+        <small>Saved calibrated synthetic-voice risk percentage from the analysis run.</small>
+      </div>
+    </div>
+  {% endif %}
+
+  <p class="summary">{{ item.input_summary }}</p>
+
+  <h3>Saved indicators</h3>
+  <div class="indicator-grid">
+    {% for key,value in item.details.items %}
+      <div><span>{{ key|cut:'_'|title }}</span><b>{{ value }}</b></div>
+    {% empty %}
+      <span>No feature details saved.</span>
+    {% endfor %}
+  </div>
+
+  <div class="action-row" style="margin-top:24px">
+    <a class="btn-primary" href="{% url 'dashboard:index' %}">Back to dashboard</a>
+    <a class="btn-quiet" href="{% url 'history:list' %}">View history</a>
+    <form method="post" action="{% url 'history:delete' item.pk %}" onsubmit="return confirm('Delete this analysis?')">
+      {% csrf_token %}
+      <button class="danger-button" style="margin-bottom:0">Delete record</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Digital Deception Shield{% endblock %}
+{% block content %}
+<div class="hero-split">
+  <div>
+    <div class="hero-badge"><span class="pulse"></span> DIGITAL SAFETY INTELLIGENCE</div>
+    <h1>Pause before you<br><span class="gradient">trust the signal.</span></h1>
+    <p class="lead">Assess suspicious links and voice recordings with explainable, model-based risk signals. Identify phishing structure, human speech, music tracks, and estimated AI voice percentages before you click or respond.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="{% if user.is_authenticated %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:register' %}{% endif %}">Get started <span>↗</span></a>
+      <a class="btn-quiet" href="{% url 'core:about' %}">Explore the project</a>
+    </div>
+    <div class="hero-note">
+      <span>◈ Privacy focused</span>
+      <span>◈ Links never opened</span>
+      <span>◈ Audio deleted after scan</span>
+    </div>
+  </div>
+
+  <div class="hero-console">
+    <div class="console-bar">
+      <i class="console-dot r"></i><i class="console-dot y"></i><i class="console-dot g"></i>
+      <span>THREAT MONITOR · LIVE PREVIEW</span>
+    </div>
+    <div class="console-row">
+      <div><strong>URL Lexical Scanner</strong><small>12 structural phishing features</small></div>
+      <span class="risk low">SAFE</span>
+    </div>
+    <div class="console-row">
+      <div><strong>Voice Sample · Recording</strong><small>Natural acoustic signature</small></div>
+      <span class="type-pill">HUMAN</span>
+    </div>
+    <div class="console-row">
+      <div><strong>Audio Track · Music Clip</strong><small>Rhythmic beat profile detected</small></div>
+      <span class="type-pill music">MUSIC</span>
+    </div>
+    <div class="console-row">
+      <div><strong>Synthetic Speech Sample</strong><small>Calibrated AI voice score</small></div>
+      <span class="risk high">HIGH RISK</span>
+    </div>
+    <div class="mini-wave" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+</div>
+
+<div class="trust-strip">
+  <div class="trust-item"><b>02</b><span>Specialized ML Detectors</span></div>
+  <div class="trust-item"><b>19</b><span>Audio Acoustic Features</span></div>
+  <div class="trust-item"><b>12</b><span>URL Structural Signals</span></div>
+  <div class="trust-item"><b>0%</b><span>Audio Files Retained</span></div>
+</div>
+
+<div class="feature-grid">
+  <article class="card card-hover">
+    <span class="icon blue">⌁</span>
+    <div class="eyebrow">01 / WEB SAFETY</div>
+    <h3>URL risk analysis</h3>
+    <p>Inspect URL structure for patterns associated with phishing without ever opening the link. Every result includes clear indicators and precautions.</p>
+    <a href="{% if user.is_authenticated %}{% url 'url_detector:detect' %}{% else %}{% url 'accounts:login' %}{% endif %}">Open URL detector →</a>
+  </article>
+  <article class="card card-hover">
+    <span class="icon">◉</span>
+    <div class="eyebrow">02 / AUDIO SAFETY</div>
+    <h3>Voice risk analysis</h3>
+    <p>Upload WAV or MP3 audio to classify Human Voice, Song / Music, or synthetic-like speech indicators alongside a calibrated AI voice percentage score.</p>
+    <a href="{% if user.is_authenticated %}{% url 'audio_detector:detect' %}{% else %}{% url 'accounts:login' %}{% endif %}">Open voice detector →</a>
+  </article>
+  <article class="card card-hover">
+    <span class="icon green">▥</span>
+    <div class="eyebrow">03 / TRANSPARENCY</div>
+    <h3>Understand the signal</h3>
+    <p>Review real evaluation metrics, confusion matrices, false positive rates, and decision thresholds loaded straight from the trained model artifacts.</p>
+    <a href="{% url 'dashboard:performance' %}">View model performance →</a>
+  </article>
+</div>
+{% endblock %}

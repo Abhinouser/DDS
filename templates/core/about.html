@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}About · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">ABOUT THE PROJECT</div>
+    <h1>Digital Deception Shield</h1>
+    <p>An educational safety platform for probabilistic phishing URL and synthetic voice risk assessment.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>STACK</b> Django · scikit-learn</span>
+    <span class="spec-chip"><b>AUDIO</b> Librosa · NumPy</span>
+  </div>
+</div>
+
+<div class="pipeline-strip">
+  <div class="pipe-step">
+    <span class="pipe-num">01</span>
+    <div><strong>User Input</strong><span>URL text or WAV/MP3</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">02</span>
+    <div><strong>Feature Engine</strong><span>12 URL / 19 Audio signals</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">03</span>
+    <div><strong>ML Inference</strong><span>Random Forest + Calibration</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">04</span>
+    <div><strong>Explainable UI</strong><span>Risk, score &amp; advice</span></div>
+  </div>
+</div>
+
+<div class="info-grid">
+  <div class="card card-hover">
+    <span class="icon">◉</span>
+    <h3>How to interpret results</h3>
+    <p>A model output is a signal for review, not a guarantee. URL patterns can be imitated by legitimate sites, and malicious links can look ordinary. Voice compression, background noise, recording quality, unseen generators, and dataset limitations can affect audio predictions. Always verify important requests through a trusted channel.</p>
+  </div>
+  <div class="card card-hover">
+    <span class="icon green">◈</span>
+    <h3>Privacy by design</h3>
+    <p>Audio is processed from a temporary file and removed immediately after analysis; only analysis metadata, score, and summary features are stored in your private history. Submitted URLs are analyzed purely from their text structure and are never opened or fetched by the application.</p>
+  </div>
+</div>
+
+<div class="feature-grid">
+  <div class="card">
+    <div class="eyebrow">MODULE 01</div>
+    <h3 style="margin-top:6px">URL Phishing Detector</h3>
+    <p>Inspects 12 lexical and structural URL features using a hostname-separated Random Forest model.</p>
+  </div>
+  <div class="card">
+    <div class="eyebrow">MODULE 02</div>
+    <h3 style="margin-top:6px">Synthetic Voice Detector</h3>
+    <p>Uses 19 MFCC &amp; spectral features with balanced Platt calibration plus beat/spectral music screening.</p>
+  </div>
+  <div class="card">
+    <div class="eyebrow">SECURITY</div>
+    <h3 style="margin-top:6px">Private Workspace</h3>
+    <p>Per-user login isolation ensures your history, charts, and saved records stay visible only to your account.</p>
+  </div>
+</div>
+
+<div class="banner-note">
+  <div>
+    <strong>Explore live model transparency</strong>
+    <p>Check the exact test metrics, confusion matrices, and decision thresholds loaded from trained model files.</p>
+  </div>
+  <a class="btn-primary" href="{% url 'dashboard:performance' %}">View Model Performance →</a>
+</div>
+{% endblock %}

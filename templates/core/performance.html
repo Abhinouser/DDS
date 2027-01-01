@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Model performance · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">TRANSPARENCY · HELD-OUT METRICS</div>
+    <h1>Model performance</h1>
+    <p>Metrics are loaded directly from the test evaluations saved inside each trained model artifact. No values are fabricated.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>SOURCE</b> Joblib Artifacts</span>
+    <span class="spec-chip"><b>EVAL</b> Held-out Split</span>
+  </div>
+</div>
+
+<div class="chart-grid">
+  {% for kind,metric in metrics.items %}
+    <div class="card card-hover">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">{{ kind|upper }} MODEL</div>
+          <h3 style="margin-top:4px">{{ kind|title }} detector</h3>
+        </div>
+        <span class="icon {% if kind == 'url' %}blue{% endif %}" style="margin-bottom:0">{% if kind == 'url' %}⌁{% else %}◉{% endif %}</span>
+      </div>
+
+      {% if metric %}
+        <div class="chip-row" style="margin-bottom:14px">
+          <span class="spec-chip"><b>DATASET</b> {{ metric.dataset }}</span>
+          <span class="spec-chip"><b>TEST</b> {{ metric.test_size }}</span>
+          {% if metric.test_speakers %}<span class="spec-chip"><b>SPEAKERS</b> {{ metric.test_speakers }}</span>{% endif %}
+        </div>
+
+        <div class="metric-stack">
+          <div class="metric-row">
+            <div class="metric-row-top"><span>Accuracy</span><b>{{ metric.accuracy|floatformat:3 }}</b></div>
+            <div class="metric-bar"><i style="width:{% widthratio metric.accuracy 1 100 %}%"></i></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row-top"><span>Precision</span><b>{{ metric.precision|floatformat:3 }}</b></div>
+            <div class="metric-bar"><i style="width:{% widthratio metric.precision 1 100 %}%"></i></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row-top"><span>Recall</span><b>{{ metric.recall|floatformat:3 }}</b></div>
+            <div class="metric-bar"><i style="width:{% widthratio metric.recall 1 100 %}%"></i></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row-top"><span>F1 score</span><b>{{ metric.f1|floatformat:3 }}</b></div>
+            <div class="metric-bar"><i style="width:{% widthratio metric.f1 1 100 %}%"></i></div>
+          </div>
+          <div class="metric-row">
+            <div class="metric-row-top"><span>False positive rate</span><b>{{ metric.false_positive_rate|floatformat:3 }}</b></div>
+            <div class="metric-bar warn"><i style="width:{% widthratio metric.false_positive_rate 1 100 %}%"></i></div>
+          </div>
+        </div>
+
+        {% if metric.confusion_matrix %}
+          <div class="eyebrow" style="margin-top:16px">CONFUSION MATRIX</div>
+          <div class="matrix-grid">
+            <div class="matrix-cell good"><span>TRUE NEGATIVE</span><b>{{ metric.confusion_matrix.0.0 }}</b></div>
+            <div class="matrix-cell bad"><span>FALSE POSITIVE</span><b>{{ metric.confusion_matrix.0.1 }}</b></div>
+            <div class="matrix-cell bad"><span>FALSE NEGATIVE</span><b>{{ metric.confusion_matrix.1.0 }}</b></div>
+            <div class="matrix-cell good"><span>TRUE POSITIVE</span><b>{{ metric.confusion_matrix.1.1 }}</b></div>
+          </div>
+        {% endif %}
+
+        {% if metric.decision_threshold %}
+          <p class="mono" style="font-size:11.5px;color:var(--muted);margin-top:10px">Decision threshold: {{ metric.decision_threshold|floatformat:4 }}{% if metric.calibration_method %} · Calibration: {{ metric.calibration_method }}{% endif %}</p>
+        {% endif %}
+      {% else %}
+        <div class="empty">No trained model or evaluation metrics found. See dataset and training instructions in README.md.</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

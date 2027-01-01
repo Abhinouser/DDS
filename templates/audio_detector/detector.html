@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}Voice detector · Shield{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">MODULE 02 / AUDIO SAFETY</div>
+    <h1>Synthetic voice risk</h1>
+    <p>Analyze acoustic signatures to identify Human Voice, Song / Music, or AI-generated speech percentage. Not proof of identity.</p>
+  </div>
+  <div class="chip-row">
+    <span class="spec-chip"><b>FORMAT</b> WAV · MP3</span>
+    <span class="spec-chip"><b>LIMIT</b> ≤ 10 MB</span>
+    <span class="spec-chip"><b>WINDOW</b> 30 sec cap</span>
+  </div>
+</div>
+
+<div class="pipeline-strip">
+  <div class="pipe-step">
+    <span class="pipe-num">01</span>
+    <div><strong>Upload clip</strong><span>Temp memory only</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">02</span>
+    <div><strong>Extract features</strong><span>19 MFCC &amp; spectral</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">03</span>
+    <div><strong>Type screening</strong><span>Speech vs Song / Music</span></div>
+  </div>
+  <div class="pipe-step">
+    <span class="pipe-num">04</span>
+    <div><strong>Calibrated score</strong><span>AI voice % + Risk</span></div>
+  </div>
+</div>
+
+<div class="detector-bento">
+  <div class="card detector-card">
+    <div class="card-head">
+      <div>
+        <div class="eyebrow">SCANNER CONSOLE</div>
+        <h3 style="margin-top:4px">Analyze an audio recording</h3>
+      </div>
+      <span class="icon" style="margin-bottom:0">◉</span>
+    </div>
+    <p>Upload a WAV or MP3 recording (up to 10 MB, maximum 30 seconds analyzed).</p>
+
+    <form method="post" enctype="multipart/form-data" id="audioForm">
+      {% csrf_token %}
+      <label for="id_audio">Audio recording</label>
+      <div class="dropzone" id="audioDropzone">
+        <div class="dz-icon">♫</div>
+        <strong>Drop your WAV or MP3 file here</strong>
+        <small>or click below to browse from your device</small>
+        {{ form.audio }}
+        <span class="file-picked" id="filePicked"></span>
+      </div>
+      {% for e in form.audio.errors %}
+        <div class="field-error">{{ e }}</div>
+      {% endfor %}
+      <button class="btn-primary" id="audioAnalyzeBtn">Analyze audio <span>→</span></button>
+      <div class="loading" id="audioLoading">
+        <span class="spinner"></span> Extracting acoustic features &amp; scoring…
+      </div>
+    </form>
+    <small>◈ Audio is processed temporarily and deleted immediately after analysis.</small>
+  </div>
+
+  <div class="card info-card">
+    <div class="eyebrow">MODEL LIMITATIONS</div>
+    <h3 style="margin-top:4px">Interpret with care</h3>
+    <ul class="check-list">
+      <li>Noise, echo, and compression can alter acoustic features</li>
+      <li>Background beats or songs reduce voice-only scoring accuracy</li>
+      <li>Unseen neural voice generators may differ from training data</li>
+      <li>Scores indicate risk signals — not proof of who is speaking</li>
+      <li>Verify urgent requests through another trusted channel</li>
+    </ul>
+  </div>
+
+  <div class="card guide-card">
+    <div class="eyebrow">SIGNAL PROFILE</div>
+    <h3 style="margin-top:4px">What the model reads</h3>
+    <div class="signal-list">
+      <div class="signal-item">
+        <div><strong>MFCC Coefficients</strong><span>Vocal tract &amp; timbre envelope</span></div>
+        <code>13 vals</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Chroma Mean</strong><span>Harmonic pitch class energy</span></div>
+        <code>chroma</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Spectral Centroid</strong><span>Overall frequency brightness</span></div>
+        <code>Hz</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Spectral Bandwidth</strong><span>Spread around dominant freqs</span></div>
+        <code>Hz</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Zero Crossing Rate</strong><span>Noisiness &amp; hi-hat texture</span></div>
+        <code>ZCR</code>
+      </div>
+      <div class="signal-item">
+        <div><strong>Rolloff &amp; RMS</strong><span>Cutoff energy &amp; loudness</span></div>
+        <code>dB</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if result.unavailable %}
+  <div class="notice warning">
+    <b>Model setup required</b>
+    <p>{{ result.unavailable }}</p>
+    <a href="{% url 'dashboard:performance' %}">View model status →</a>
+  </div>
+{% elif result %}
+  <div class="card result-card {% if result.audio_type == 'Song / Music' %}music{% else %}{{ result.risk_level }}{% endif %}" style="margin-bottom:18px">
+    <div class="eyebrow">ANALYSIS RESULT · {{ result.item.created_at|date:'M j, Y H:i' }}</div>
+    <h2>{{ result.prediction }}</h2>
+    <div class="result-meta">
+      <span class="risk {{ result.risk_level }}">{{ result.risk_level }} risk</span>
+      <span class="type-pill {% if result.audio_type == 'Song / Music' %}music{% endif %}">{{ result.audio_type }}</span>
+      <span class="spec-chip"><b>DURATION</b> {{ result.duration|floatformat:1 }} sec</span>
+    </div>
+
+    <div class="score-panel">
+      <div class="score-ring {% if result.audio_type == 'Song / Music' %}music{% else %}{{ result.risk_level }}{% endif %}" style="--val:{{ result.ai_voice_score|floatformat:1 }}">
+        <span>{{ result.ai_voice_score|floatformat:1 }}%</span>
+      </div>
+      <div class="ai-score-box">
+        <div class="ai-score-head">
+          <span>AI voice score</span>
+          <b>{{ result.ai_voice_score|floatformat:1 }}%</b>
+        </div>
+        <div class="ai-score-track">
+          <div class="ai-score-fill {% if result.audio_type == 'Song / Music' %}music{% else %}{{ result.risk_level }}{% endif %}" style="width:{{ result.ai_voice_score|floatformat:1 }}%"></div>
+        </div>
+        <small>
+          {% if result.audio_type == 'Song / Music' %}
+            Detected as song / music. Background beats can affect voice scoring.
+          {% elif result.risk_level == 'high' %}
+            Estimated {{ result.ai_voice_score|floatformat:1 }}% AI-generated voice indicators (high risk).
+          {% else %}
+            Estimated {{ result.ai_voice_score|floatformat:1 }}% AI-generated voice indicators (low risk · human-like voice).
+          {% endif %}
+        </small>
+      </div>
+    </div>
+
+    <h3>Feature summary</h3>
+    <div class="indicator-grid">
+      {% for key,value in result.feature_summary.items %}
+        <div><span>{{ key|cut:'_'|title }}</span><b>{{ value }}</b></div>
+      {% endfor %}
+    </div>
+
+    <h3>Safety recommendations</h3>
+    <ul>
+      {% for line in result.recommendations %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+
+    <div class="action-row">
+      <a class="btn-primary" href="{% url 'dashboard:index' %}">Dashboard</a>
+      <a class="btn-quiet" href="{% url 'history:detail' result.item.pk %}">View record</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="class-legend">
+  <div class="legend-card">
+    <span class="risk low" style="margin-bottom:8px">Human Voice</span>
+    <strong>Low Risk Speech</strong>
+    <p>Natural acoustic patterns below the calibrated 50% threshold.</p>
+  </div>
+  <div class="legend-card">
+    <span class="type-pill music" style="margin-bottom:8px">Song / Music</span>
+    <strong>Musical / Beat Track</strong>
+    <p>Repeating rhythm or wideband percussion detected — scored with caution.</p>
+  </div>
+  <div class="legend-card">
+    <span class="risk high" style="margin-bottom:8px">AI Voice</span>
+    <strong>High Risk Synthetic</strong>
+    <p>Synthetic-like speech indicators at or above the calibrated 50% threshold.</p>
+  </div>
+</div>
+
+<div class="scale-card">
+  <div class="card-head" style="margin-bottom:4px">
+    <div>
+      <div class="eyebrow">CALIBRATION REFERENCE</div>
+      <h3 style="margin:4px 0 0">How AI Voice Percentage maps to Risk</h3>
+    </div>
+    <span class="spec-chip"><b>CUTOFF</b> 50.0%</span>
+  </div>
+  <div class="scale-track"><span class="scale-mid"></span></div>
+  <div class="scale-labels">
+    <span>0% · Natural Human-like</span>
+    <span>50% · Decision Threshold</span>
+    <span>100% · Strong AI Indicators</span>
+  </div>
+</div>
+
+<div class="ref-grid">
+  <div class="ref-tile">
+    <span class="ref-ico">≈</span>
+    <strong>Spectral Balance</strong>
+    <p>Measures high-frequency rolloff, brightness, and bandwidth consistency.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">♩</span>
+    <strong>Rhythm &amp; Beat Check</strong>
+    <p>Detects repeating tempo and continuous energy typical of songs.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">∿</span>
+    <strong>Vocal Tract Signature</strong>
+    <p>13 MFCC coefficients capture subtle timbral synthesis artifacts.</p>
+  </div>
+  <div class="ref-tile">
+    <span class="ref-ico">◈</span>
+    <strong>Zero File Retention</strong>
+    <p>Clips live in a temporary file during inference and are removed right after.</p>
+  </div>
+</div>
+{% endblock %}

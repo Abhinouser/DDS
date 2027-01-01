@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · Shield{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <div class="auth-side">
+    <div>
+      <div class="hero-badge"><span class="pulse"></span> SECURE WORKSPACE</div>
+      <h2>Defend against<br><span class="gradient">digital deception.</span></h2>
+      <p>Sign in to inspect suspicious URLs, detect synthetic-like voices, track AI voice scores, and review your private security history.</p>
+    </div>
+    <ul class="check-list">
+      <li>Zero outbound requests when analyzing URLs</li>
+      <li>Automatic cleanup of uploaded WAV / MP3 files</li>
+      <li>Private per-user charts and analysis log</li>
+    </ul>
+  </div>
+
+  <div class="form-wrap">
+    <div class="eyebrow">WELCOME BACK</div>
+    <h1>Sign in</h1>
+    <p>Access your personal security workspace.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn-primary w-100" style="margin-top:14px">Sign in <span>→</span></button>
+    </form>
+    <p class="form-foot">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}
